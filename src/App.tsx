@@ -11,6 +11,9 @@ import Pricing from "./pages/Pricing";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import NotFound from "./pages/NotFound";
+import TechStackLayout from "./pages/techstack/Layout";
+import TechStackImprove from "./pages/techstack/Improve";
+import TechStackRecommend from "./pages/techstack/Recommend";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +30,14 @@ const App = () => (
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          
+          {/* TechStack Routes */}
+          <Route path="/techstack" element={<TechStackLayout />}>
+            <Route index element={<TechStackImprove />} />
+            <Route path="improve" element={<TechStackImprove />} />
+            <Route path="recommend" element={<TechStackRecommend />} />
+          </Route>
+          
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

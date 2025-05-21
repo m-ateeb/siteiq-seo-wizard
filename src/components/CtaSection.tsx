@@ -48,24 +48,17 @@ export default function CtaSection() {
             transition={{ duration: 0.5, delay: 0.3 }}
           >
             <Link to="/signup">
-              <Button 
-                size="lg" 
-                className="w-full md:w-auto gradient-bg text-white px-8 py-6 h-auto text-lg shadow-lg hover:shadow-xl transition-all"
+              <motion.div
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
               >
-                Start Today
-              </Button>
-            </Link>
-            
-            <Link to="/pricing">
-              <Button 
-                size="lg" 
-                variant="outline" 
-                className="w-full md:w-auto px-8 py-6 h-auto text-lg border-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
-              >
-                Need a Custom Solution?
-              </Button>
+                <Button 
+                  size="lg" 
+                  className="w-full md:w-auto gradient-bg text-white px-8 py-6 h-auto text-lg shadow-lg hover:shadow-xl transition-all"
+                >
+                  Start Today
+                </Button>
+              </motion.div>
             </Link>
           </motion.div>
           

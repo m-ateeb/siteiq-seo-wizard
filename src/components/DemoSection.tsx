@@ -3,12 +3,14 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, ArrowRight, CheckCircle, AlertCircle } from "lucide-react";
+import { Search, ArrowRight, CheckCircle, AlertCircle, Smartphone, Monitor } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function DemoSection() {
   const [url, setUrl] = useState("");
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
+  const [activeView, setActiveView] = useState("desktop");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,6 +45,27 @@ export default function DemoSection() {
       title: "Get actionable recommendations",
       description: "Receive personalized recommendations to improve your website's SEO performance.",
     },
+  ];
+
+  const criticalIssues = [
+    {
+      title: "Slow Page Load Time",
+      description: "Your homepage takes 5.2s to load on mobile devices, which is significantly higher than the recommended 2s threshold.",
+      solution: "Optimize images, enable browser caching, and minify CSS/JavaScript files.",
+      severity: "high",
+    },
+    {
+      title: "Missing Meta Descriptions",
+      description: "18 pages on your website are missing meta descriptions, which hurts your search visibility.",
+      solution: "Add unique and compelling meta descriptions to each page (under 160 characters).",
+      severity: "medium",
+    },
+    {
+      title: "Mobile Usability Issues",
+      description: "Text is too small to read on mobile devices and clickable elements are too close together.",
+      solution: "Implement responsive design principles and increase tap target sizes to at least 44x44px.",
+      severity: "high",
+    }
   ];
 
   return (
@@ -194,6 +217,127 @@ export default function DemoSection() {
                         Analysis complete!
                       </div>
                     </motion.div>
+                    
+                    <div className="grid grid-cols-2 gap-4 mb-6">
+                      <motion.div 
+                        className="p-4 rounded-lg bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 }}
+                      >
+                        <h4 className="text-lg font-medium text-slate-900 dark:text-slate-200">SEO Score</h4>
+                        <div className="mt-2 flex items-center">
+                          <div className="relative h-4 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <motion.div 
+                              className="h-full bg-yellow-500 rounded-full"
+                              initial={{ width: "0%" }}
+                              animate={{ width: "78%" }}
+                              transition={{ duration: 1, delay: 0.2 }}
+                            ></motion.div>
+                          </div>
+                          <span className="ml-2 font-bold text-yellow-600 dark:text-yellow-400">78/100</span>
+                        </div>
+                      </motion.div>
+                      
+                      <motion.div 
+                        className="p-4 rounded-lg bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                      >
+                        <h4 className="text-lg font-medium text-slate-900 dark:text-slate-200">Performance</h4>
+                        <div className="mt-2 flex items-center">
+                          <div className="relative h-4 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <motion.div 
+                              className="h-full bg-green-500 rounded-full"
+                              initial={{ width: "0%" }}
+                              animate={{ width: "92%" }}
+                              transition={{ duration: 1, delay: 0.3 }}
+                            ></motion.div>
+                          </div>
+                          <span className="ml-2 font-bold text-green-600 dark:text-green-500">92/100</span>
+                        </div>
+                      </motion.div>
+                      
+                      <motion.div 
+                        className="p-4 rounded-lg bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.3 }}
+                      >
+                        <h4 className="text-lg font-medium text-slate-900 dark:text-slate-200">Accessibility</h4>
+                        <div className="mt-2 flex items-center">
+                          <div className="relative h-4 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <motion.div 
+                              className="h-full bg-blue-500 rounded-full"
+                              initial={{ width: "0%" }}
+                              animate={{ width: "85%" }}
+                              transition={{ duration: 1, delay: 0.4 }}
+                            ></motion.div>
+                          </div>
+                          <span className="ml-2 font-bold text-blue-600 dark:text-blue-400">85/100</span>
+                        </div>
+                      </motion.div>
+                      
+                      <motion.div 
+                        className="p-4 rounded-lg bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.4 }}
+                      >
+                        <h4 className="text-lg font-medium text-slate-900 dark:text-slate-200">Best Practices</h4>
+                        <div className="mt-2 flex items-center">
+                          <div className="relative h-4 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <motion.div 
+                              className="h-full bg-purple-500 rounded-full"
+                              initial={{ width: "0%" }}
+                              animate={{ width: "71%" }}
+                              transition={{ duration: 1, delay: 0.5 }}
+                            ></motion.div>
+                          </div>
+                          <span className="ml-2 font-bold text-purple-600 dark:text-purple-400">71/100</span>
+                        </div>
+                      </motion.div>
+                    </div>
+                    
+                    <motion.div
+                      className="p-5 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.5 }}
+                    >
+                      <h4 className="text-xl font-semibold mb-4 flex items-center">
+                        <AlertCircle className="h-5 w-5 text-red-500 mr-2" />
+                        Critical Issues
+                      </h4>
+                      
+                      <div className="space-y-4">
+                        {criticalIssues.map((issue, i) => (
+                          <motion.div
+                            key={i}
+                            className="p-3 rounded-lg bg-slate-50 dark:bg-slate-700/30 border border-slate-200 dark:border-slate-700"
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.6 + (i * 0.1) }}
+                          >
+                            <div className="flex items-start">
+                              <div className={`mt-1 w-3 h-3 rounded-full ${
+                                issue.severity === 'high' ? 'bg-red-500' : 
+                                issue.severity === 'medium' ? 'bg-yellow-500' : 'bg-blue-500'
+                              } mr-2`}></div>
+                              <div>
+                                <h5 className="font-medium">{issue.title}</h5>
+                                <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{issue.description}</p>
+                                <div className="mt-2 p-2 bg-slate-100 dark:bg-slate-800 rounded border-l-2 border-green-500 text-sm">
+                                  <span className="font-medium text-green-600 dark:text-green-400">Solution:</span> {issue.solution}
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </motion.div>
+                    
                     <Button
                       onClick={() => setStep(0)}
                       className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white btn-glow"
@@ -213,143 +357,295 @@ export default function DemoSection() {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 overflow-hidden">
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex space-x-2">
-                  <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                  <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                  <div className="w-3 h-3 rounded-full bg-green-500"></div>
+            {/* Device preview controls */}
+            {step === 2 && (
+              <motion.div 
+                className="mb-4 flex justify-center"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+              >
+                <div className="bg-white dark:bg-slate-800 rounded-full shadow-md p-1 flex">
+                  <button 
+                    className={`flex items-center px-3 py-1 rounded-full ${activeView === 'desktop' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : ''}`}
+                    onClick={() => setActiveView('desktop')}
+                  >
+                    <Monitor className="h-4 w-4 mr-1" />
+                    Desktop
+                  </button>
+                  <button 
+                    className={`flex items-center px-3 py-1 rounded-full ${activeView === 'mobile' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : ''}`}
+                    onClick={() => setActiveView('mobile')}
+                  >
+                    <Smartphone className="h-4 w-4 mr-1" />
+                    Mobile
+                  </button>
                 </div>
-                <div className="h-6 w-24 bg-slate-100 dark:bg-slate-700 rounded"></div>
-              </div>
+              </motion.div>
+            )}
+            
+            <AnimatePresence mode="wait">
+              {activeView === 'desktop' && (
+                <motion.div 
+                  key="desktop"
+                  className="bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 overflow-hidden"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex space-x-2">
+                      <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                      <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                      <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                    </div>
+                    <div className="h-6 w-24 bg-slate-100 dark:bg-slate-700 rounded"></div>
+                  </div>
 
-              <AnimatePresence mode="wait">
-                {step === 0 && (
-                  <motion.div
-                    className="space-y-4"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className="h-8 bg-slate-100 dark:bg-slate-700 rounded w-full"></div>
-                    <div className="space-y-2">
-                      <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-3/4"></div>
-                      <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-5/6"></div>
-                      <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-4/6"></div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {step === 1 && (
-                  <motion.div
-                    className="space-y-4"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className="h-8 bg-slate-100 dark:bg-slate-700 rounded w-full animate-pulse"></div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div
-                        className="h-24 bg-slate-100 dark:bg-slate-700 rounded animate-pulse"
-                        style={{ animationDelay: "0.1s" }}
-                      ></div>
-                      <div
-                        className="h-24 bg-slate-100 dark:bg-slate-700 rounded animate-pulse"
-                        style={{ animationDelay: "0.2s" }}
-                      ></div>
-                    </div>
-                    <div className="space-y-2">
-                      <div
-                        className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-full animate-pulse"
-                        style={{ animationDelay: "0.3s" }}
-                      ></div>
-                      <div
-                        className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-5/6 animate-pulse"
-                        style={{ animationDelay: "0.4s" }}
-                      ></div>
-                      <div
-                        className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-4/6 animate-pulse"
-                        style={{ animationDelay: "0.5s" }}
-                      ></div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {step === 2 && (
-                  <motion.div
-                    className="space-y-4"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    <motion.div
-                      className="h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded text-white flex items-center justify-center font-medium"
-                      initial={{ y: -10 }}
-                      animate={{ y: 0 }}
-                      transition={{ duration: 0.3, delay: 0.1 }}
-                    >
-                      SEO Report for {url || "yourwebsite.com"}
-                    </motion.div>
-                    <div className="grid grid-cols-2 gap-4">
+                  <AnimatePresence mode="wait">
+                    {step === 0 && (
                       <motion.div
-                        className="p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800"
-                        initial={{ scale: 0.9, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ duration: 0.3, delay: 0.2 }}
-                      >
-                        <div className="text-sm text-slate-600 dark:text-slate-400">Performance Score</div>
-                        <div className="text-2xl font-bold text-green-600 dark:text-green-400">92/100</div>
-                      </motion.div>
-                      <motion.div
-                        className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800"
-                        initial={{ scale: 0.9, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ duration: 0.3, delay: 0.3 }}
-                      >
-                        <div className="text-sm text-slate-600 dark:text-slate-400">SEO Score</div>
-                        <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">78/100</div>
-                      </motion.div>
-                    </div>
-                    <div className="space-y-2">
-                      <motion.div
-                        className="text-sm font-medium"
+                        className="space-y-4"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ duration: 0.3, delay: 0.4 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
                       >
-                        Top Recommendations:
+                        <div className="h-8 bg-slate-100 dark:bg-slate-700 rounded w-full"></div>
+                        <div className="space-y-2">
+                          <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-3/4"></div>
+                          <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-5/6"></div>
+                          <div className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-4/6"></div>
+                        </div>
                       </motion.div>
+                    )}
+
+                    {step === 1 && (
                       <motion.div
-                        className="p-2 bg-slate-50 dark:bg-slate-800 rounded text-sm"
-                        initial={{ x: -10, opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        transition={{ duration: 0.3, delay: 0.5 }}
+                        className="space-y-4"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
                       >
-                        Optimize image sizes to improve loading speed
+                        <div className="h-8 bg-slate-100 dark:bg-slate-700 rounded w-full animate-pulse"></div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div
+                            className="h-24 bg-slate-100 dark:bg-slate-700 rounded animate-pulse"
+                            style={{ animationDelay: "0.1s" }}
+                          ></div>
+                          <div
+                            className="h-24 bg-slate-100 dark:bg-slate-700 rounded animate-pulse"
+                            style={{ animationDelay: "0.2s" }}
+                          ></div>
+                        </div>
+                        <div className="space-y-2">
+                          <div
+                            className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-full animate-pulse"
+                            style={{ animationDelay: "0.3s" }}
+                          ></div>
+                          <div
+                            className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-5/6 animate-pulse"
+                            style={{ animationDelay: "0.4s" }}
+                          ></div>
+                          <div
+                            className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-4/6 animate-pulse"
+                            style={{ animationDelay: "0.5s" }}
+                          ></div>
+                        </div>
                       </motion.div>
+                    )}
+
+                    {step === 2 && (
                       <motion.div
-                        className="p-2 bg-slate-50 dark:bg-slate-800 rounded text-sm"
-                        initial={{ x: -10, opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        transition={{ duration: 0.3, delay: 0.6 }}
+                        className="space-y-4"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.5 }}
                       >
-                        Add meta descriptions to missing pages
+                        <motion.div
+                          className="h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded text-white flex items-center justify-center font-medium"
+                          initial={{ y: -10 }}
+                          animate={{ y: 0 }}
+                          transition={{ duration: 0.3, delay: 0.1 }}
+                        >
+                          {url || "yourwebsite.com"}
+                        </motion.div>
+                        <div className="grid grid-cols-3 gap-4">
+                          <motion.div
+                            className="col-span-2 h-40 bg-slate-100 dark:bg-slate-700 rounded"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3, delay: 0.2 }}
+                          ></motion.div>
+                          <div className="space-y-2">
+                            <motion.div
+                              className="h-12 bg-slate-100 dark:bg-slate-700 rounded"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ duration: 0.3, delay: 0.3 }}
+                            ></motion.div>
+                            <motion.div
+                              className="h-12 bg-slate-100 dark:bg-slate-700 rounded"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ duration: 0.3, delay: 0.4 }}
+                            ></motion.div>
+                            <motion.div
+                              className="h-12 bg-slate-100 dark:bg-slate-700 rounded"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ duration: 0.3, delay: 0.5 }}
+                            ></motion.div>
+                          </div>
+                        </div>
+                        <div className="space-y-1">
+                          <motion.div
+                            className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-full"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3, delay: 0.6 }}
+                          ></motion.div>
+                          <motion.div
+                            className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-5/6"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3, delay: 0.7 }}
+                          ></motion.div>
+                          <motion.div
+                            className="h-4 bg-slate-100 dark:bg-slate-700 rounded w-4/6"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3, delay: 0.8 }}
+                          ></motion.div>
+                        </div>
                       </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+              
+              {activeView === 'mobile' && (
+                <motion.div
+                  key="mobile"
+                  className="max-w-[280px] mx-auto bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 p-3 overflow-hidden"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="mb-2 flex justify-center">
+                    <div className="w-16 h-1 bg-slate-200 dark:bg-slate-700 rounded-full"></div>
+                  </div>
+
+                  <AnimatePresence mode="wait">
+                    {step === 0 && (
                       <motion.div
-                        className="p-2 bg-slate-50 dark:bg-slate-800 rounded text-sm"
-                        initial={{ x: -10, opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        transition={{ duration: 0.3, delay: 0.7 }}
+                        className="space-y-3"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
                       >
-                        Improve mobile responsiveness
+                        <div className="h-6 bg-slate-100 dark:bg-slate-700 rounded w-full"></div>
+                        <div className="space-y-1">
+                          <div className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-3/4"></div>
+                          <div className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-5/6"></div>
+                          <div className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-4/6"></div>
+                        </div>
                       </motion.div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                    )}
+
+                    {step === 1 && (
+                      <motion.div
+                        className="space-y-3"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <div className="h-6 bg-slate-100 dark:bg-slate-700 rounded w-full animate-pulse"></div>
+                        <div className="space-y-3">
+                          <div
+                            className="h-20 bg-slate-100 dark:bg-slate-700 rounded animate-pulse"
+                            style={{ animationDelay: "0.1s" }}
+                          ></div>
+                          <div
+                            className="h-20 bg-slate-100 dark:bg-slate-700 rounded animate-pulse"
+                            style={{ animationDelay: "0.2s" }}
+                          ></div>
+                        </div>
+                        <div className="space-y-1">
+                          <div
+                            className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-full animate-pulse"
+                            style={{ animationDelay: "0.3s" }}
+                          ></div>
+                          <div
+                            className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-5/6 animate-pulse"
+                            style={{ animationDelay: "0.4s" }}
+                          ></div>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {step === 2 && (
+                      <motion.div
+                        className="space-y-3"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.5 }}
+                      >
+                        <motion.div
+                          className="h-6 bg-gradient-to-r from-blue-500 to-purple-500 rounded text-white flex items-center justify-center text-xs font-medium"
+                          initial={{ y: -5 }}
+                          animate={{ y: 0 }}
+                          transition={{ duration: 0.3, delay: 0.1 }}
+                        >
+                          {url || "yourwebsite.com"}
+                        </motion.div>
+                        <div className="space-y-2">
+                          <motion.div
+                            className="h-28 bg-slate-100 dark:bg-slate-700 rounded"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3, delay: 0.2 }}
+                          ></motion.div>
+                          <div className="space-y-2">
+                            <motion.div
+                              className="h-8 bg-slate-100 dark:bg-slate-700 rounded"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ duration: 0.3, delay: 0.3 }}
+                            ></motion.div>
+                            <motion.div
+                              className="h-8 bg-slate-100 dark:bg-slate-700 rounded"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ duration: 0.3, delay: 0.4 }}
+                            ></motion.div>
+                          </div>
+                        </div>
+                        <div className="space-y-1">
+                          <motion.div
+                            className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-full"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3, delay: 0.5 }}
+                          ></motion.div>
+                          <motion.div
+                            className="h-3 bg-slate-100 dark:bg-slate-700 rounded w-5/6"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3, delay: 0.6 }}
+                          ></motion.div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Decorative elements */}
             <div className="absolute -top-6 -right-6 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl animate-pulse"></div>
