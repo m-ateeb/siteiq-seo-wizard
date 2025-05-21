@@ -166,6 +166,40 @@
     animation: rotate 10s linear infinite;
     z-index: -1;
   }
+
+  .btn-glow {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-glow::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(from 0deg at 50% 50%, transparent 50%, rgba(255, 255, 255, 0.15) 100%);
+    animation: rotate 4s linear infinite;
+    z-index: 0;
+  }
+
+  .btn-glow > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Grid background pattern */
+  .bg-grid-white\/5 {
+    --grid-size: 20px;
+    --grid-strength: 1px;
+    --grid-color: rgba(255,255,255,0.05);
+    
+    background-image: 
+      linear-gradient(to right, var(--grid-color) var(--grid-strength), transparent var(--grid-strength)), 
+      linear-gradient(to bottom, var(--grid-color) var(--grid-strength), transparent var(--grid-strength));
+    background-size: var(--grid-size) var(--grid-size);
+  }
 }
 
 @keyframes float {
