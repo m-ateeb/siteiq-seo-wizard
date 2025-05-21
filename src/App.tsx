@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 import TechStackLayout from "./pages/techstack/Layout";
 import TechStackImprove from "./pages/techstack/Improve";
 import TechStackRecommend from "./pages/techstack/Recommend";
+import TechStackLanding from "./pages/techstack/index";
 
 const queryClient = new QueryClient();
 
@@ -33,7 +34,7 @@ const App = () => (
           
           {/* TechStack Routes */}
           <Route path="/techstack" element={<TechStackLayout />}>
-            <Route index element={<TechStackImprove />} />
+            <Route index element={<TechStackLanding />} />
             <Route path="improve" element={<TechStackImprove />} />
             <Route path="recommend" element={<TechStackRecommend />} />
           </Route>

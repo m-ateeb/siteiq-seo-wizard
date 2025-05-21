@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { motion } from "framer-motion";
 
 const PricingPlans = () => {
   const [isAnnual, setIsAnnual] = useState(true);
@@ -68,14 +69,32 @@ const PricingPlans = () => {
       
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl font-bold mb-4 opacity-0 animate-fade-in">
+          <motion.h2 
+            className="text-3xl font-bold mb-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
             Simple, Transparent <span className="gradient-text">Pricing</span>
-          </h2>
-          <p className="text-gray-600 mb-8 opacity-0 animate-fade-in" style={{ animationDelay: "0.2s" }}>
+          </motion.h2>
+          <motion.p 
+            className="text-gray-600 mb-8"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
             Choose the plan that best fits your needs. All plans include core SEO analysis features.
-          </p>
+          </motion.p>
           
-          <div className="flex items-center justify-center space-x-3 mb-8 opacity-0 animate-fade-in" style={{ animationDelay: "0.4s" }}>
+          <motion.div 
+            className="flex items-center justify-center space-x-3 mb-8"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+          >
             <span className={`text-sm font-medium ${!isAnnual ? "text-gray-900" : "text-gray-500"}`}>Monthly</span>
             <Switch
               checked={isAnnual}
@@ -84,68 +103,90 @@ const PricingPlans = () => {
             />
             <div className="flex items-center">
               <span className={`text-sm font-medium ${isAnnual ? "text-gray-900" : "text-gray-500"}`}>Annually</span>
-              <span className="ml-2 inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+              <motion.span 
+                className="ml-2 inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3 }}
+              >
                 Save 20%
-              </span>
+              </motion.span>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {plans.map((plan, index) => (
-            <Card 
+            <motion.div
               key={index}
-              className={`opacity-0 animate-fade-in relative ${plan.popular ? 'border-accent shadow-lg shadow-accent/10' : 'border-gray-200'}`}
-              style={{ animationDelay: `${plan.delay}s` }}
+              className="h-full"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: plan.delay }}
+              whileHover={{ translateY: -10 }}
             >
-              {plan.popular && (
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <span className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-xs font-medium text-white">
-                    Most Popular
-                  </span>
-                </div>
-              )}
-              <CardHeader>
-                <CardTitle className="flex items-baseline">
-                  <span className="text-2xl font-bold">{plan.name}</span>
-                </CardTitle>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">${plan.price}</span>
-                  <span className="text-gray-500 ml-2">{plan.price > 0 ? `/month` : ""}</span>
-                  {isAnnual && plan.price > 0 && (
-                    <span className="block text-sm text-gray-500">billed annually</span>
-                  )}
-                </div>
-                <p className="text-gray-600 mt-2">{plan.description}</p>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3 mb-6">
-                  {plan.features.map((feature, i) => (
-                    <li key={i} className="flex items-start">
-                      <svg className="h-5 w-5 text-green-500 shrink-0 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span className="text-gray-600">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button 
-                  className={`w-full ${plan.popular ? 'gradient-bg text-white' : ''}`} 
-                  variant={plan.buttonVariant as any}
-                >
-                  {plan.buttonText}
-                </Button>
-              </CardContent>
-            </Card>
+              <Card 
+                className={`h-full relative ${plan.popular ? 'border-accent shadow-lg shadow-accent/10' : 'border-gray-200'}`}
+              >
+                {plan.popular && (
+                  <motion.div 
+                    className="absolute -top-4 left-1/2 transform -translate-x-1/2"
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.7, duration: 0.3 }}
+                  >
+                    <span className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-xs font-medium text-white">
+                      Most Popular
+                    </span>
+                  </motion.div>
+                )}
+                <CardHeader>
+                  <CardTitle className="flex items-baseline">
+                    <span className="text-2xl font-bold">{plan.name}</span>
+                  </CardTitle>
+                  <div className="mt-4">
+                    <span className="text-4xl font-bold">${plan.price}</span>
+                    <span className="text-gray-500 ml-2">{plan.price > 0 ? `/month` : ""}</span>
+                    {isAnnual && plan.price > 0 && (
+                      <span className="block text-sm text-gray-500">billed annually</span>
+                    )}
+                  </div>
+                  <p className="text-gray-600 mt-2">{plan.description}</p>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3 mb-6">
+                    {plan.features.map((feature, i) => (
+                      <motion.li 
+                        key={i} 
+                        className="flex items-start"
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.3, delay: plan.delay + i * 0.1 }}
+                      >
+                        <svg className="h-5 w-5 text-green-500 shrink-0 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span className="text-gray-600">{feature}</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Button 
+                      className={`w-full ${plan.popular ? 'gradient-bg text-white' : ''}`} 
+                      variant={plan.buttonVariant as any}
+                    >
+                      {plan.buttonText}
+                    </Button>
+                  </motion.div>
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
-        </div>
-        
-        <div className="max-w-3xl mx-auto mt-16 text-center p-6 border border-gray-200 rounded-lg bg-white shadow-sm opacity-0 animate-fade-in" style={{ animationDelay: "0.9s" }}>
-          <h3 className="text-xl font-bold mb-2">Need a custom solution?</h3>
-          <p className="text-gray-600 mb-4">
-            Contact our sales team for custom enterprise solutions tailored to your specific needs.
-          </p>
-          <Button variant="outline">Contact Sales</Button>
         </div>
       </div>
     </section>

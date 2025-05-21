@@ -1,39 +1,40 @@
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Search, Trash2, Send, Loader, MessageSquare } from "lucide-react";
+import { Check, X, Loader, Trash2, MessageSquare, ChevronLeft, ChevronRight } from "lucide-react";
 
-// Mock data for history chats
-const MOCK_CHATS = [
-  {
-    id: "1",
-    title: "Improvements for example.com",
-    date: new Date().toLocaleString(),
-  },
-  {
-    id: "2", 
-    title: "Improvements for mysite.org",
-    date: new Date(Date.now() - 86400000).toLocaleString(), // 1 day ago
-  }
-];
+interface ImprovementResult {
+  summary: string;
+  currentTech: TechItem[];
+  recommendations: Recommendation[];
+  seoImpact: string;
+  performanceImpact: string;
+}
 
-// Chat interface
+interface TechItem {
+  name: string;
+  category: string;
+  description: string;
+}
+
+interface Recommendation {
+  title: string;
+  description: string;
+  priority: "low" | "medium" | "high";
+  difficulty: "easy" | "moderate" | "hard";
+  pros: string[];
+  cons: string[];
+}
+
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
-}
-
-// Recommendation interface
-interface Recommendation {
-  overallAnalysis: string;
-  technicalImprovements: Array<{title: string, description: string}>;
-  seoSuggestions: Array<{title: string, description: string}>;
-  recommendedTech: Array<{name: string, reason: string}>;
 }
 
 export default function Improve() {
@@ -44,23 +45,19 @@ export default function Improve() {
     performanceFocused: true,
   });
   const [loading, setLoading] = useState(false);
-  const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
+  const [improvement, setImprovement] = useState<ImprovementResult | null>(null);
   const [error, setError] = useState("");
-  const [chatHistory, setChats] = useState(MOCK_CHATS);
-  const [selectedChat, setSelectedChat] = useState<string | null>(null);
+  const [showChat, setShowChat] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState("");
-  const [showChat, setShowChat] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [chatHistory, setChatHistory] = useState<{id: string, title: string}[]>([
+    { id: "1", title: "Previous analysis for example.com" },
+    { id: "2", title: "Improvements for mysite.com" },
+  ]);
+  const [showSidebar, setShowSidebar] = useState(true);
 
-  // Scroll to bottom of chat when messages change
-  useEffect(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [chatMessages]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
@@ -80,21 +77,23 @@ export default function Improve() {
     setError("");
 
     if (!formData.websiteUrl) {
-      setError("Please enter a website URL");
+      setError("Please enter your website URL");
       return;
     }
 
+    // Simple URL validation
     if (!formData.websiteUrl.match(/^(http|https):\/\/[a-zA-Z0-9-_.]+\.[a-zA-Z]{2,}(\/.*)?$/)) {
       setError("Please enter a valid URL (e.g., https://example.com)");
       return;
     }
 
     if (!formData.useCase) {
-      setError("Please describe your website's use case");
+      setError("Please describe your business use case");
       return;
     }
 
     setLoading(true);
+    setShowChat(false);
     
     try {
       // In a real application, you would call your backend API here
@@ -106,477 +105,620 @@ export default function Improve() {
       // const data = await response.json();
       
       // Mock API response for now
-      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
-      const mockRecommendation = {
-        overallAnalysis: "Your website is built on WordPress with various plugins that might be slowing down your performance. The site has good content structure but lacks modern SEO optimization techniques.",
-        technicalImprovements: [
+      // Example response
+      const mockResponse: ImprovementResult = {
+        summary: "Your website is built using WordPress with a custom theme. While this provides good content management capabilities, there are several opportunities to improve performance and SEO.",
+        currentTech: [
           {
-            title: "Optimize Image Loading",
-            description: "Implement lazy loading for images and use WebP format to reduce load times by up to 30%."
+            name: "WordPress",
+            category: "CMS",
+            description: "Open-source content management system used for your website"
           },
           {
-            title: "Reduce JavaScript Render-Blocking",
-            description: "Current theme uses multiple render-blocking JavaScript files. Consider implementing deferred loading or using a lighter theme."
+            name: "MySQL",
+            category: "Database",
+            description: "Relational database management system storing your website data"
           },
           {
-            title: "Implement Browser Caching",
-            description: "Add proper cache headers to static resources to improve repeat visit performance."
+            name: "jQuery",
+            category: "JavaScript Library",
+            description: "JavaScript library used for DOM manipulation and animations"
+          },
+          {
+            name: "Apache",
+            category: "Web Server",
+            description: "HTTP server handling requests to your website"
           }
         ],
-        seoSuggestions: [
+        recommendations: [
           {
-            title: "Improve Meta Descriptions",
-            description: "20% of your pages have duplicate or missing meta descriptions. Create unique, compelling descriptions for each page."
+            title: "Replace jQuery with modern vanilla JavaScript",
+            description: "jQuery is adding unnecessary weight to your pages and slowing down load times. Modern browsers now support most features natively that previously required jQuery.",
+            priority: "high",
+            difficulty: "moderate",
+            pros: [
+              "Reduced JavaScript payload size",
+              "Faster page load times",
+              "Better performance on mobile devices"
+            ],
+            cons: [
+              "Requires refactoring existing code",
+              "May need to reimplement some custom functionality"
+            ]
           },
           {
-            title: "Mobile Responsiveness Issues",
-            description: "Various UI elements overlap on mobile devices, hurting both user experience and SEO rankings."
+            title: "Implement server-side caching",
+            description: "Your WordPress site is dynamically generating pages on every request. Adding a caching layer would significantly improve load times.",
+            priority: "high",
+            difficulty: "easy",
+            pros: [
+              "Dramatic performance improvements",
+              "Reduced server load",
+              "Better user experience"
+            ],
+            cons: [
+              "Requires careful configuration to handle dynamic content",
+              "May need to clear cache when content changes"
+            ]
+          },
+          {
+            title: "Optimize image delivery with a CDN",
+            description: "Your site has many high-resolution images loaded directly from your origin server. Implementing a CDN would distribute these assets globally and optimize delivery.",
+            priority: "medium",
+            difficulty: "easy",
+            pros: [
+              "Faster image loading worldwide",
+              "Reduced bandwidth costs",
+              "Automatic image format optimization"
+            ],
+            cons: [
+              "Additional service cost",
+              "Setup and configuration time"
+            ]
+          },
+          {
+            title: "Update to PHP 8.x",
+            description: "You're currently running PHP 7.2 which is no longer receiving security updates. Updating to PHP 8.x would improve security and performance.",
+            priority: "medium",
+            difficulty: "moderate",
+            pros: [
+              "Improved security",
+              "Better performance",
+              "Access to modern language features"
+            ],
+            cons: [
+              "May require updates to plugins or theme",
+              "Potential compatibility issues"
+            ]
           }
         ],
-        recommendedTech: [
-          {
-            name: "Next.js",
-            reason: "Would provide better performance with server-side rendering while maintaining SEO benefits."
-          },
-          {
-            name: "Cloudflare CDN",
-            reason: "Global content delivery network would improve loading times for international visitors."
-          },
-          {
-            name: "Sanity.io",
-            reason: "Headless CMS that would give you more flexibility than current WordPress setup while maintaining content management capabilities."
-          }
-        ]
+        seoImpact: "Implementing these recommendations could improve page load speed by approximately 45%, which would positively impact SEO rankings. The performance improvements would also reduce bounce rates and improve user engagement metrics that search engines consider in rankings.",
+        performanceImpact: "Expected performance improvements include a 40-50% reduction in page load time, 60% reduction in time to first contentful paint, and overall smoother user experience, especially on mobile devices."
       };
 
-      setRecommendation(mockRecommendation);
+      setImprovement(mockResponse);
       
-      // Simulate adding a new chat to history
-      const newChat = {
-        id: String(Date.now()),
-        title: `Improvements for ${new URL(formData.websiteUrl).hostname}`,
-        date: new Date().toLocaleString()
-      };
+      // Initialize chat with a system message
+      setChatMessages([
+        {
+          role: "assistant",
+          content: `I've analyzed your website at ${formData.websiteUrl} and provided recommendations for improvements. You can ask me any questions about the analysis or for more details about the suggested changes.`
+        }
+      ]);
       
-      setChats([newChat, ...chatHistory]);
-      
-      // Set up initial chat message
-      const initialMessage: ChatMessage = {
-        role: "assistant",
-        content: "Based on my analysis of your website, I've identified several areas for improvement. Let me know if you'd like more details on any specific aspect."
-      };
-      setChatMessages([initialMessage]);
-      
-      // Show the chat interface after analysis
-      setShowChat(true);
+      // Add to chat history (in real app, this would come from the backend)
+      setChatHistory(prev => [
+        { id: String(Date.now()), title: `Improvements for ${new URL(formData.websiteUrl).hostname}` },
+        ...prev
+      ]);
+
     } catch (err) {
-      console.error("Error analyzing website:", err);
+      console.error("Error getting improvement recommendations:", err);
       setError("Failed to analyze website. Please try again later.");
     } finally {
       setLoading(false);
     }
   };
 
-  const selectChat = (chatId: string) => {
-    setSelectedChat(chatId);
-    // In a real app, you would fetch the chat history from your backend
-    // For now, we'll just set up some mock messages
-    setChatMessages([
-      { 
+  const handleSendMessage = async () => {
+    if (!newMessage.trim() || sendingMessage) return;
+    
+    const userMessage = newMessage.trim();
+    setNewMessage("");
+    setSendingMessage(true);
+    
+    // Add user message to chat
+    setChatMessages(prev => [...prev, { role: "user", content: userMessage }]);
+    
+    try {
+      // In a real app, call your backend API here
+      // const response = await fetch('http://localhost:4500/api/chat', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({ 
+      //     message: userMessage,
+      //     conversationId: '123' // You would get this from the improvement response
+      //   }),
+      // });
+      // const data = await response.json();
+      
+      // Mock API response
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Simulate AI response
+      const aiResponse = `Thank you for your question. Based on my analysis of your website, I would recommend ${userMessage.includes('jQuery') ? 'replacing jQuery with vanilla JavaScript or a smaller modern library like Alpine.js' : 'implementing the recommendations in order of priority, starting with the high-priority items that have relatively low difficulty'}. This approach will give you the best return on your time investment.`;
+      
+      setChatMessages(prev => [...prev, { role: "assistant", content: aiResponse }]);
+      
+    } catch (error) {
+      console.error("Error sending message:", error);
+      setChatMessages(prev => [...prev, { 
         role: "assistant", 
-        content: "Based on my analysis of your website, I've identified several areas for improvement. Let me know if you'd like more details on any specific aspect." 
-      },
-      { 
-        role: "user", 
-        content: "Can you give more details about the performance issues?" 
-      },
-      { 
-        role: "assistant", 
-        content: "Your website is currently loading in about 4.2 seconds on mobile, which exceeds Google's recommended threshold of 2 seconds. The main issues are:\n\n1. Large unoptimized images (averaging 2.3MB each)\n2. Multiple render-blocking JavaScript files\n3. No browser caching implemented\n4. Unused CSS code that's being loaded\n\nImplementing a CDN, optimizing images, and using code splitting could improve loading time by 60-70%." 
-      }
-    ]);
-    setShowChat(true);
-  };
-
-  const deleteChat = (chatId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    // In a real app, you would call your backend to delete the chat
-    setChats(chatHistory.filter(chat => chat.id !== chatId));
-    if (selectedChat === chatId) {
-      setSelectedChat(null);
-      setShowChat(false);
+        content: "Sorry, there was an error processing your message. Please try again."
+      }]);
+    } finally {
+      setSendingMessage(false);
     }
   };
 
-  const handleSendMessage = () => {
-    if (newMessage.trim() === "") return;
-    
-    const userMessage: ChatMessage = {
-      role: "user",
-      content: newMessage
-    };
-    
-    setChatMessages([...chatMessages, userMessage]);
-    setNewMessage("");
-    
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponses = [
-        "Based on your website's analytics, the biggest opportunity for improvement is optimizing your product pages for mobile devices. Currently, they have a bounce rate 35% higher than desktop.",
-        "Looking at your competitors, they're targeting more long-tail keywords than you are. I'd recommend expanding your content strategy to include more in-depth articles about specific topics in your industry.",
-        "Your website's performance on 3G connections is particularly problematic. Consider implementing a simplified version of your site for users with slower connections.",
-        "The JavaScript framework you're using adds significant overhead. Migrating to a lighter alternative like Preact instead of React could improve performance while maintaining most of the developer experience."
-      ];
-      
-      const randomResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
-      
-      const assistantMessage: ChatMessage = {
-        role: "assistant",
-        content: randomResponse
-      };
-      
-      setChatMessages(prev => [...prev, assistantMessage]);
-    }, 1000);
+  const handleDeleteHistory = (id: string) => {
+    setChatHistory(prev => prev.filter(item => item.id !== id));
   };
 
-  const toggleChat = () => {
-    setShowChat(!showChat);
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case "high": return "text-red-500";
+      case "medium": return "text-yellow-500";
+      case "low": return "text-green-500";
+      default: return "text-gray-500";
+    }
+  };
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case "hard": return "text-red-500";
+      case "moderate": return "text-yellow-500";
+      case "easy": return "text-green-500";
+      default: return "text-gray-500";
+    }
   };
 
   return (
-    <div className="container mx-auto px-4">
-      <motion.div 
-        className="max-w-5xl mx-auto"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="text-center mb-12">
-          <motion.h1 
-            className="text-4xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-violet-600"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            Improve Your Website's Technology
-          </motion.h1>
-          <motion.p 
-            className="text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            Let our AI analyze your website and provide tailored recommendations to enhance performance, SEO, and user experience.
-          </motion.p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Chat History Sidebar */}
-          <motion.div 
-            className="lg:col-span-1"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center">
-                  <MessageSquare className="h-5 w-5 mr-2 text-blue-500" />
-                  Analysis History
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-3">
-                {chatHistory.length === 0 ? (
-                  <div className="text-center p-4 text-sm text-slate-500">
-                    No analysis history yet
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {chatHistory.map((chat) => (
-                      <div 
-                        key={chat.id}
-                        onClick={() => selectChat(chat.id)}
-                        className={`p-3 rounded-md cursor-pointer transition-colors relative group ${
-                          selectedChat === chat.id 
-                            ? "bg-blue-50 dark:bg-blue-900/20 border-l-2 border-blue-500" 
-                            : "hover:bg-slate-50 dark:hover:bg-slate-800"
-                        }`}
-                      >
-                        <h4 className="font-medium text-sm truncate">{chat.title}</h4>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">{chat.date}</p>
-                        
-                        <button 
-                          className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-red-100 hover:text-red-500 rounded-full"
-                          onClick={(e) => deleteChat(chat.id, e)}
+    <div className="container mx-auto px-4 relative">
+      <div className="flex">
+        {/* Chat history sidebar */}
+        <AnimatePresence mode="wait">
+          {showSidebar && (
+            <motion.div
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: 280, opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed top-24 bottom-0 left-0 z-20 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 overflow-hidden"
+            >
+              <div className="flex flex-col h-full">
+                <div className="p-4 border-b border-slate-200 dark:border-slate-800">
+                  <h3 className="font-medium text-lg">Chat History</h3>
+                </div>
+                <div className="flex-1 overflow-y-auto p-2">
+                  {chatHistory.length === 0 ? (
+                    <div className="text-center text-slate-500 dark:text-slate-400 py-8">
+                      No previous chats
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {chatHistory.map(chat => (
+                        <div 
+                          key={chat.id} 
+                          className="group flex items-center justify-between p-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                         >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* Main Content */}
-          <motion.div 
-            className="lg:col-span-3"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            {!showChat ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Website Analysis</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="websiteUrl">Website URL</Label>
-                      <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
-                        <Input
-                          id="websiteUrl"
-                          name="websiteUrl"
-                          placeholder="https://example.com"
-                          className="pl-10"
-                          value={formData.websiteUrl}
-                          onChange={handleInputChange}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="useCase">What is the primary purpose of your website?</Label>
-                      <Input
-                        id="useCase"
-                        name="useCase"
-                        placeholder="e.g., E-commerce store selling handmade crafts"
-                        value={formData.useCase}
-                        onChange={handleInputChange}
-                      />
-                    </div>
-
-                    <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
-                      <div className="flex items-center space-x-2">
-                        <Checkbox 
-                          id="seoFocused" 
-                          checked={formData.seoFocused}
-                          onCheckedChange={(checked) => 
-                            handleCheckboxChange("seoFocused", checked as boolean)
-                          }
-                        />
-                        <Label htmlFor="seoFocused" className="text-sm">Focus on SEO improvements</Label>
-                      </div>
-                      
-                      <div className="flex items-center space-x-2">
-                        <Checkbox 
-                          id="performanceFocused" 
-                          checked={formData.performanceFocused}
-                          onCheckedChange={(checked) => 
-                            handleCheckboxChange("performanceFocused", checked as boolean)
-                          }
-                        />
-                        <Label htmlFor="performanceFocused" className="text-sm">Focus on performance improvements</Label>
-                      </div>
-                    </div>
-
-                    {error && (
-                      <motion.div
-                        className="p-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm rounded-md"
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                      >
-                        {error}
-                      </motion.div>
-                    )}
-
-                    <Button 
-                      type="submit"
-                      disabled={loading}
-                      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                    >
-                      {loading ? (
-                        <>
-                          <Loader size={16} className="mr-2 animate-spin" />
-                          Analyzing...
-                        </>
-                      ) : (
-                        <>Analyze Website</>
-                      )}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="space-y-5">
-                {recommendation && (
-                  <AnimatePresence>
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="space-y-5"
-                    >
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="flex justify-between items-center">
-                            <span>Analysis Results</span>
-                            <button 
-                              className="text-sm text-blue-600 hover:underline"
-                              onClick={toggleChat}
-                            >
-                              {showChat ? "Hide Chat" : "Show Chat"}
-                            </button>
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                          <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.2 }}
+                          <div className="flex items-center">
+                            <MessageSquare className="h-4 w-4 mr-2 text-blue-500" />
+                            <span className="text-sm truncate">{chat.title}</span>
+                          </div>
+                          <button
+                            onClick={() => handleDeleteHistory(chat.id)}
+                            className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-500"
                           >
-                            <h3 className="font-medium text-lg mb-2">Overall Analysis</h3>
-                            <p className="text-slate-600 dark:text-slate-400">
-                              {recommendation.overallAnalysis}
-                            </p>
-                          </motion.div>
-                          
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Main content */}
+        <div className={`flex-1 transition-all duration-300 ${showSidebar ? 'ml-[280px]' : 'ml-0'}`}>
+          {/* Toggle sidebar button */}
+          <button
+            onClick={() => setShowSidebar(!showSidebar)}
+            className="fixed left-0 top-1/2 transform -translate-y-1/2 bg-white dark:bg-slate-800 z-30 p-2 rounded-r-md shadow-md border border-l-0 border-slate-200 dark:border-slate-700"
+          >
+            {showSidebar ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+          </button>
+          
+          <motion.div 
+            className="max-w-5xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="text-center mb-12">
+              <motion.h1 
+                className="text-4xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-violet-600"
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                Improve Your Tech Stack
+              </motion.h1>
+              <motion.p 
+                className="text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+              >
+                Get personalized recommendations to optimize your website's technology stack and improve performance.
+              </motion.p>
+            </div>
+
+            <AnimatePresence mode="wait">
+              {!improvement ? (
+                <motion.div
+                  key="form"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Enter Your Website Details</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <form onSubmit={handleSubmit} className="space-y-6">
+                        <div className="space-y-2">
+                          <Label htmlFor="websiteUrl">Website URL</Label>
+                          <Input
+                            id="websiteUrl"
+                            name="websiteUrl"
+                            placeholder="https://example.com"
+                            value={formData.websiteUrl}
+                            onChange={handleInputChange}
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="useCase">Describe Your Website/Business</Label>
+                          <Textarea
+                            id="useCase"
+                            name="useCase"
+                            placeholder="e.g., E-commerce site selling handmade crafts, focusing on international customers"
+                            rows={4}
+                            value={formData.useCase}
+                            onChange={handleInputChange}
+                          />
+                        </div>
+
+                        <div className="space-y-4">
+                          <Label>Improvement Priorities</Label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="flex items-center space-x-2">
+                              <Checkbox 
+                                id="seoFocused" 
+                                checked={formData.seoFocused}
+                                onCheckedChange={(checked) => 
+                                  handleCheckboxChange("seoFocused", checked as boolean)
+                                }
+                              />
+                              <Label htmlFor="seoFocused" className="text-sm">Search Engine Optimization</Label>
+                            </div>
+                            
+                            <div className="flex items-center space-x-2">
+                              <Checkbox 
+                                id="performanceFocused" 
+                                checked={formData.performanceFocused}
+                                onCheckedChange={(checked) => 
+                                  handleCheckboxChange("performanceFocused", checked as boolean)
+                                }
+                              />
+                              <Label htmlFor="performanceFocused" className="text-sm">Performance & Speed</Label>
+                            </div>
+                          </div>
+                        </div>
+
+                        {error && (
                           <motion.div
+                            className="p-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm rounded-md"
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                          >
+                            {error}
+                          </motion.div>
+                        )}
+
+                        <Button 
+                          type="submit"
+                          disabled={loading}
+                          className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                        >
+                          {loading ? (
+                            <>
+                              <Loader size={16} className="mr-2 animate-spin" />
+                              Analyzing Website...
+                            </>
+                          ) : (
+                            <>Analyze & Improve</>
+                          )}
+                        </Button>
+                      </form>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="results"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="space-y-8"
+                >
+                  {!showChat ? (
+                    <Card>
+                      <CardHeader className="pb-0">
+                        <motion.div
+                          initial={{ opacity: 0, y: -20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="flex justify-between items-center"
+                        >
+                          <CardTitle className="text-2xl">Tech Stack Analysis</CardTitle>
+                          <Button 
+                            variant="outline"
+                            onClick={() => setImprovement(null)}
+                          >
+                            New Analysis
+                          </Button>
+                        </motion.div>
+                      </CardHeader>
+                      <CardContent className="pt-6">
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 0.2 }}
+                          className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg mb-8"
+                        >
+                          <h3 className="font-medium text-lg mb-2 text-blue-700 dark:text-blue-400">Summary</h3>
+                          <p className="text-slate-700 dark:text-slate-300">{improvement.summary}</p>
+                          
+                          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">SEO Impact</h4>
+                              <p className="text-slate-600 dark:text-slate-400 text-sm">{improvement.seoImpact}</p>
+                            </div>
+                            <div>
+                              <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Performance Impact</h4>
+                              <p className="text-slate-600 dark:text-slate-400 text-sm">{improvement.performanceImpact}</p>
+                            </div>
+                          </div>
+                        </motion.div>
+
+                        <div className="space-y-8">
+                          <motion.section
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ delay: 0.3 }}
-                            className="grid grid-cols-1 md:grid-cols-2 gap-6"
                           >
-                            <div>
-                              <h3 className="font-medium text-lg mb-3">Technical Improvements</h3>
-                              <div className="space-y-3">
-                                {recommendation.technicalImprovements.map((item, index) => (
-                                  <motion.div
-                                    key={index}
-                                    className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-100 dark:border-blue-800"
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.4 + (index * 0.1) }}
-                                  >
-                                    <h4 className="font-medium text-blue-700 dark:text-blue-400">{item.title}</h4>
-                                    <p className="text-sm text-slate-600 dark:text-slate-400">{item.description}</p>
-                                  </motion.div>
-                                ))}
+                            <div className="flex items-center mb-4">
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold mr-3">
+                                C
                               </div>
+                              <h2 className="text-xl font-semibold">Current Technology</h2>
                             </div>
                             
-                            <div>
-                              <h3 className="font-medium text-lg mb-3">SEO Suggestions</h3>
-                              <div className="space-y-3">
-                                {recommendation.seoSuggestions.map((item, index) => (
-                                  <motion.div
-                                    key={index}
-                                    className="p-3 bg-green-50 dark:bg-green-900/20 rounded-md border border-green-100 dark:border-green-800"
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.6 + (index * 0.1) }}
-                                  >
-                                    <h4 className="font-medium text-green-700 dark:text-green-400">{item.title}</h4>
-                                    <p className="text-sm text-slate-600 dark:text-slate-400">{item.description}</p>
-                                  </motion.div>
-                                ))}
-                              </div>
-                            </div>
-                          </motion.div>
-                          
-                          <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.8 }}
-                          >
-                            <h3 className="font-medium text-lg mb-3">Recommended Technologies</h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                              {recommendation.recommendedTech.map((tech, index) => (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                              {improvement.currentTech.map((tech, index) => (
                                 <motion.div
-                                  key={index}
-                                  className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-md border border-purple-100 dark:border-purple-800"
-                                  initial={{ opacity: 0, scale: 0.9 }}
-                                  animate={{ opacity: 1, scale: 1 }}
-                                  transition={{ delay: 0.9 + (index * 0.1) }}
-                                  whileHover={{ y: -3, boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)" }}
+                                  key={tech.name}
+                                  className="bg-white dark:bg-slate-800 rounded-lg p-4 shadow-md border border-slate-200 dark:border-slate-700"
+                                  initial={{ opacity: 0, y: 20 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ delay: 0.3 + (index * 0.1) }}
                                 >
-                                  <h4 className="font-medium text-purple-700 dark:text-purple-400">{tech.name}</h4>
-                                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{tech.reason}</p>
+                                  <h3 className="text-lg font-medium mb-1">{tech.name}</h3>
+                                  <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mb-2">{tech.category}</p>
+                                  <p className="text-sm text-slate-600 dark:text-slate-400">{tech.description}</p>
                                 </motion.div>
                               ))}
                             </div>
-                          </motion.div>
-                        </CardContent>
-                      </Card>
+                          </motion.section>
 
-                      <Card>
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-lg">Chat with AI Assistant</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-0">
-                          <div className="flex flex-col h-96">
-                            <div className="flex-1 overflow-y-auto p-4">
-                              <div className="space-y-4">
-                                {chatMessages.map((msg, i) => (
-                                  <div 
-                                    key={i} 
-                                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                                  >
-                                    <div 
-                                      className={`max-w-[80%] rounded-lg p-3 ${
-                                        msg.role === 'user' 
-                                          ? 'bg-blue-600 text-white' 
-                                          : 'bg-slate-100 dark:bg-slate-800'
-                                      }`}
-                                    >
-                                      <p 
-                                        className="whitespace-pre-line"
-                                        style={{ overflowWrap: 'break-word' }}
-                                      >
-                                        {msg.content}
-                                      </p>
+                          <motion.section
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.5 }}
+                          >
+                            <div className="flex items-center mb-4">
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-green-500 to-teal-500 flex items-center justify-center text-white font-bold mr-3">
+                                R
+                              </div>
+                              <h2 className="text-xl font-semibold">Recommendations</h2>
+                            </div>
+                            
+                            <div className="space-y-4">
+                              {improvement.recommendations.map((rec, index) => (
+                                <motion.div
+                                  key={index}
+                                  className="bg-white dark:bg-slate-800 rounded-lg p-5 shadow-md border border-slate-200 dark:border-slate-700"
+                                  initial={{ opacity: 0, y: 20 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ delay: 0.5 + (index * 0.1) }}
+                                >
+                                  <div className="flex flex-wrap items-center justify-between mb-4">
+                                    <h3 className="text-lg font-semibold">{rec.title}</h3>
+                                    <div className="flex space-x-2 mt-2 sm:mt-0">
+                                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getPriorityColor(rec.priority)} bg-opacity-10 border border-opacity-30`}>
+                                        Priority: {rec.priority}
+                                      </span>
+                                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getDifficultyColor(rec.difficulty)} bg-opacity-10 border border-opacity-30`}>
+                                        Difficulty: {rec.difficulty}
+                                      </span>
                                     </div>
                                   </div>
-                                ))}
-                                <div ref={messagesEndRef} />
-                              </div>
+                                  
+                                  <p className="text-slate-600 dark:text-slate-400 mb-4">{rec.description}</p>
+                                  
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                      <h4 className="text-sm font-medium text-green-600 dark:text-green-400 mb-2">Pros</h4>
+                                      <ul className="space-y-1">
+                                        {rec.pros.map((pro, i) => (
+                                          <li key={i} className="flex items-start text-sm">
+                                            <Check size={16} className="text-green-500 mr-2 mt-0.5 shrink-0" />
+                                            <span className="text-slate-600 dark:text-slate-400">{pro}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                    
+                                    <div>
+                                      <h4 className="text-sm font-medium text-red-600 dark:text-red-400 mb-2">Cons</h4>
+                                      <ul className="space-y-1">
+                                        {rec.cons.map((con, i) => (
+                                          <li key={i} className="flex items-start text-sm">
+                                            <X size={16} className="text-red-500 mr-2 mt-0.5 shrink-0" />
+                                            <span className="text-slate-600 dark:text-slate-400">{con}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  </div>
+                                </motion.div>
+                              ))}
                             </div>
-                            <div className="p-4 border-t">
-                              <div className="flex space-x-2">
-                                <Input
-                                  value={newMessage}
-                                  onChange={(e) => setNewMessage(e.target.value)}
-                                  placeholder="Ask about your website analysis..."
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && !e.shiftKey) {
-                                      e.preventDefault();
-                                      handleSendMessage();
-                                    }
-                                  }}
-                                />
-                                <Button 
-                                  onClick={handleSendMessage}
-                                  className="bg-blue-600 hover:bg-blue-700"
-                                >
-                                  <Send size={16} />
-                                </Button>
-                              </div>
-                            </div>
+                          </motion.section>
+                        </div>
+
+                        <motion.div
+                          className="mt-8 flex justify-center"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 0.7 }}
+                        >
+                          <Button 
+                            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                            size="lg"
+                            onClick={() => setShowChat(true)}
+                          >
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Ask Questions About This Analysis
+                          </Button>
+                        </motion.div>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <Card>
+                      <CardHeader className="border-b">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center">
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              onClick={() => setShowChat(false)}
+                              className="mr-2"
+                            >
+                              <ChevronLeft className="h-4 w-4" />
+                            </Button>
+                            <CardTitle>AI Assistant - Ask About Your Analysis</CardTitle>
                           </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  </AnimatePresence>
-                )}
-              </div>
-            )}
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setImprovement(null)}
+                          >
+                            New Analysis
+                          </Button>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-0">
+                        <div className="flex flex-col h-[600px]">
+                          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                            {chatMessages.map((msg, i) => (
+                              <motion.div
+                                key={i}
+                                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <div 
+                                  className={`max-w-[80%] rounded-lg p-4 ${
+                                    msg.role === 'user' 
+                                      ? 'bg-primary text-white' 
+                                      : 'bg-gray-100 dark:bg-slate-800'
+                                  }`}
+                                >
+                                  {msg.content}
+                                </div>
+                              </motion.div>
+                            ))}
+                            {sendingMessage && (
+                              <div className="flex justify-start">
+                                <div className="bg-gray-100 dark:bg-slate-800 rounded-lg p-4">
+                                  <div className="flex space-x-2">
+                                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                          
+                          <div className="border-t border-gray-200 dark:border-gray-700 p-4">
+                            <form 
+                              className="flex space-x-2" 
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                handleSendMessage();
+                              }}
+                            >
+                              <Input
+                                placeholder="Ask a question about your tech stack analysis..."
+                                value={newMessage}
+                                onChange={(e) => setNewMessage(e.target.value)}
+                                className="flex-1"
+                              />
+                              <Button 
+                                type="submit"
+                                disabled={sendingMessage || !newMessage.trim()} 
+                                className="bg-primary"
+                              >
+                                {sendingMessage ? (
+                                  <Loader className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  'Send'
+                                )}
+                              </Button>
+                            </form>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
